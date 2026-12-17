@@ -1,0 +1,498 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8" />
+<meta name="viewport" content="width=device-width, initial-scale=1.0" />
+<title>Nakshatra — Vedic Astrology</title>
+</head>
+<body style="margin:0;">
+<script src="https://cdnjs.cloudflare.com/ajax/libs/react/18.2.0/umd/react.production.min.js"></script>
+<script src="https://cdnjs.cloudflare.com/ajax/libs/react-dom/18.2.0/umd/react-dom.production.min.js"></script>
+<script src="https://cdnjs.cloudflare.com/ajax/libs/babel-standalone/7.23.5/babel.min.js"></script>
+<div id="astro-root"></div>
+<style>
+  #astro-root { --ink: #f1ece0; --void: #0c0f1f; --gold: #c6a35d; --gold-soft: #e3c98a;
+    --plum: #6f5a8c; --line: rgba(241,236,224,0.14);
+    font-family: 'Iowan Old Style', 'Palatino Linotype', Georgia, serif;
+    color: var(--ink);
+    background: radial-gradient(ellipse at 50% -10%, #1b2147 0%, var(--void) 55%, #07080f 100%);
+    min-height: 100%; padding: 56px 18px 80px; box-sizing: border-box; position: relative; overflow-x: hidden;
+  }
+  #astro-root * { box-sizing: border-box; }
+  #astro-root .wrap { max-width: 720px; margin: 0 auto; position: relative; z-index: 1; }
+  #astro-root .eyebrow { text-align: center; letter-spacing: 0.28em; text-transform: uppercase; font-size: 11px; color: var(--gold-soft); margin-bottom: 10px; opacity: 0.85; }
+  #astro-root h1 { text-align: center; font-size: 38px; font-weight: 400; margin: 0 0 6px; line-height: 1.15; }
+  #astro-root h1 em { font-style: italic; color: var(--gold-soft); }
+  #astro-root .sub { text-align: center; font-size: 14px; color: #cfc8e0; opacity: 0.8; max-width: 460px; margin: 0 auto 36px; line-height: 1.6; }
+  #astro-root .divider { width: 56px; height: 1px; background: var(--gold); margin: 28px auto; opacity: 0.6; }
+  #astro-root form { background: rgba(20,26,51,0.55); border: 1px solid var(--line); border-radius: 4px; padding: 30px 26px; backdrop-filter: blur(6px); }
+  #astro-root label { display: block; font-size: 11px; letter-spacing: 0.12em; text-transform: uppercase; color: var(--gold-soft); margin: 0 0 8px; opacity: 0.85; }
+  #astro-root .field { margin-bottom: 18px; }
+  #astro-root input, #astro-root select { width: 100%; background: transparent; border: none; border-bottom: 1px solid var(--line); color: var(--ink); font-family: inherit; font-size: 15.5px; padding: 8px 2px; outline: none; transition: border-color .25s; }
+  #astro-root select option { color: #111; }
+  #astro-root input:focus, #astro-root select:focus { border-color: var(--gold); }
+  #astro-root .row3 { display: grid; grid-template-columns: 1fr 1fr 1fr; gap: 16px; }
+  #astro-root .row2 { display: grid; grid-template-columns: 1fr 1fr; gap: 16px; }
+  #astro-root .advanced-toggle { font-size: 12px; color: #9b96bb; cursor: pointer; text-decoration: underline; margin: 4px 0 18px; display: inline-block; }
+  #astro-root .hint { font-size: 11.5px; color: #8a87a6; margin-top: -6px; margin-bottom: 16px; }
+  #astro-root button.primary { width: 100%; margin-top: 6px; padding: 14px; background: linear-gradient(90deg, var(--gold), var(--gold-soft)); color: #1a1308; border: none; border-radius: 2px; font-family: Georgia, serif; font-size: 13px; letter-spacing: 0.16em; text-transform: uppercase; cursor: pointer; transition: filter .2s, transform .2s; }
+  #astro-root button.primary:hover:not(:disabled) { filter: brightness(1.08); transform: translateY(-1px); }
+  #astro-root button.primary:disabled { opacity: .55; cursor: not-allowed; }
+  #astro-root .error { color: #e69b9b; font-size: 13px; margin-top: 14px; text-align: center; }
+  #astro-root .loading { text-align: center; padding: 50px 0; color: #cfc8e0; font-size: 14px; letter-spacing: 0.06em; }
+  #astro-root .loading .glyph { font-size: 28px; display: block; margin-bottom: 14px; animation: spin 3.5s linear infinite; color: var(--gold-soft); }
+  @keyframes spin { from { transform: rotate(0deg);} to { transform: rotate(360deg);} }
+
+  #astro-root .panel { background: rgba(20,26,51,0.5); border: 1px solid var(--line); border-radius: 4px; padding: 22px; margin-bottom: 22px; }
+  #astro-root .panel h3 { margin: 0 0 14px; font-size: 13px; letter-spacing: 0.14em; text-transform: uppercase; color: var(--gold-soft); font-weight: 400; }
+
+  #astro-root .nak-head { display: flex; gap: 22px; align-items: center; flex-wrap: wrap; }
+  #astro-root .nak-head .digit { font-size: 38px; color: var(--gold-soft); line-height: 1; }
+  #astro-root .nak-head .label { font-size: 11px; letter-spacing: 0.12em; text-transform: uppercase; color: #cfc8e0; margin-top: 6px; }
+  #astro-root .nak-name { font-size: 22px; color: var(--gold-soft); }
+  #astro-root .nak-sub { font-size: 13px; color: #cfc8e0; margin-top: 4px; }
+
+  #astro-root table.placements { width: 100%; border-collapse: collapse; font-size: 13.5px; }
+  #astro-root table.placements th { text-align: left; font-size: 10.5px; text-transform: uppercase; letter-spacing: 0.1em; color: #9b96bb; padding: 6px 8px; border-bottom: 1px solid var(--line); }
+  #astro-root table.placements td { padding: 8px 8px; border-bottom: 1px solid rgba(241,236,224,0.06); }
+  #astro-root table.placements tr:last-child td { border-bottom: none; }
+  #astro-root .planet-glyph { color: var(--gold-soft); margin-right: 4px; }
+
+  #astro-root .chart-grid { display: grid; grid-template-columns: repeat(4, 1fr); grid-template-rows: repeat(4, 1fr); gap: 2px; aspect-ratio: 1/1; max-width: 380px; margin: 0 auto; background: var(--gold); padding: 2px; border-radius: 2px; }
+  #astro-root .chart-cell { background: rgba(12,15,31,0.92); padding: 6px; font-size: 10px; display: flex; flex-direction: column; position: relative; overflow: hidden; }
+  #astro-root .chart-cell .sign { font-size: 9px; color: #8a87a6; letter-spacing: 0.04em; }
+  #astro-root .chart-cell .lagna-tag { font-size: 8px; color: var(--gold-soft); letter-spacing: 0.1em; position: absolute; top: 4px; right: 5px; }
+  #astro-root .chart-cell .bodies { margin-top: auto; font-size: 11px; color: var(--ink); line-height: 1.3; }
+  #astro-root .chart-cell.center { background: transparent; pointer-events: none; }
+  #astro-root .chart-cell.lagna { box-shadow: inset 0 0 0 1.5px var(--gold-soft); }
+
+  #astro-root .reading { margin-top: 4px; line-height: 1.75; font-size: 15px; color: #e9e4d6; }
+  #astro-root .reading h2 { font-size: 17px; font-weight: 400; color: var(--gold-soft); margin: 26px 0 10px; letter-spacing: 0.02em; border-bottom: 1px solid var(--line); padding-bottom: 8px; }
+  #astro-root .reading h2:first-child { margin-top: 0; }
+  #astro-root .reading p { margin: 0 0 12px; }
+  #astro-root .reading strong { color: var(--gold-soft); }
+
+  #astro-root .again { display: block; margin: 30px auto 0; background: transparent; border: 1px solid var(--gold); color: var(--gold-soft); width: auto; padding: 10px 22px; font-family: Georgia, serif; letter-spacing: 0.12em; text-transform: uppercase; font-size: 12px; cursor: pointer; }
+  #astro-root .note { font-size: 11.5px; color: #8a87a6; text-align: center; margin-top: 28px; line-height: 1.6; }
+  @media (max-width: 480px) {
+    #astro-root h1 { font-size: 30px; }
+    #astro-root .row3 { grid-template-columns: 1fr 1fr; }
+  }
+</style>
+<script type="text/babel">
+const { useState } = React;
+
+/* ---------- constants ---------- */
+const RASHI = ["Mesha","Vrishabha","Mithuna","Karka","Simha","Kanya","Tula","Vrischika","Dhanu","Makara","Kumbha","Meena"];
+const RASHI_EN = ["Aries","Taurus","Gemini","Cancer","Leo","Virgo","Libra","Scorpio","Sagittarius","Capricorn","Aquarius","Pisces"];
+const NAKSHATRAS = [
+  ["Ashwini","Ketu"],["Bharani","Venus"],["Krittika","Sun"],["Rohini","Moon"],["Mrigashira","Mars"],
+  ["Ardra","Rahu"],["Punarvasu","Jupiter"],["Pushya","Saturn"],["Ashlesha","Mercury"],["Magha","Ketu"],
+  ["Purva Phalguni","Venus"],["Uttara Phalguni","Sun"],["Hasta","Moon"],["Chitra","Mars"],["Swati","Rahu"],
+  ["Vishakha","Jupiter"],["Anuradha","Saturn"],["Jyeshtha","Mercury"],["Mula","Ketu"],["Purva Ashadha","Venus"],
+  ["Uttara Ashadha","Sun"],["Shravana","Moon"],["Dhanishta","Mars"],["Shatabhisha","Rahu"],["Purva Bhadrapada","Jupiter"],
+  ["Uttara Bhadrapada","Saturn"],["Revati","Mercury"]
+];
+// South Indian fixed chart layout (grid row,col -> rashi index 0=Aries)
+const GRID_RASHI = {
+  "0,0":11,"0,1":0,"0,2":1,"0,3":2,
+  "1,0":10,"1,3":3,
+  "2,0":9,"2,3":4,
+  "3,0":8,"3,1":7,"3,2":6,"3,3":5
+};
+const PLANET_GLYPH = { Sun:"☉", Moon:"☽", Mars:"♂", Mercury:"☿", Jupiter:"♃", Venus:"♀", Saturn:"♄", Rahu:"☊", Ketu:"☋", Lagna:"Asc" };
+
+/* ---------- time helpers ---------- */
+function toJulianDay(y, m, d, hourUT) {
+  if (m <= 2) { y -= 1; m += 12; }
+  const A = Math.floor(y / 100), B = 2 - A + Math.floor(A / 4);
+  const JD0 = Math.floor(365.25 * (y + 4716)) + Math.floor(30.6001 * (m + 1)) + d + B - 1524.5;
+  return JD0 + hourUT / 24;
+}
+const rad = (d) => d * Math.PI / 180;
+const deg = (r) => r * 180 / Math.PI;
+const norm360 = (x) => { x = x % 360; return x < 0 ? x + 360 : x; };
+
+function ayanamsaLahiri(T) {
+  const year = 2000 + T * 100;
+  return 23.85675 + (year - 2000) * (50.2388475 / 3600);
+}
+
+function sunLongitude(T) {
+  const L0 = norm360(280.46646 + 36000.76983 * T + 0.0003032 * T * T);
+  const M = norm360(357.52911 + 35999.05029 * T - 0.0001537 * T * T);
+  const Mr = rad(M);
+  const C = (1.914602 - 0.004817 * T - 0.000014 * T * T) * Math.sin(Mr)
+          + (0.019993 - 0.000101 * T) * Math.sin(2 * Mr)
+          + 0.000289 * Math.sin(3 * Mr);
+  return norm360(L0 + C);
+}
+
+function moonLongitude(T) {
+  const Lp = norm360(218.3164591 + 481267.88134236 * T - 0.0013268 * T * T);
+  const D  = rad(norm360(297.8502042 + 445267.1115168 * T - 0.0016300 * T * T));
+  const M  = rad(norm360(357.5291092 + 35999.0502909 * T - 0.0001536 * T * T));
+  const Mp = rad(norm360(134.9634114 + 477198.8676313 * T + 0.0089970 * T * T));
+  const F  = rad(norm360(93.2720993 + 483202.0175273 * T - 0.0034029 * T * T));
+  let dL = 6.288774 * Math.sin(Mp)
+    + 1.274027 * Math.sin(2 * D - Mp)
+    + 0.658314 * Math.sin(2 * D)
+    + 0.213618 * Math.sin(2 * Mp)
+    - 0.185116 * Math.sin(M)
+    - 0.114332 * Math.sin(2 * F)
+    + 0.058793 * Math.sin(2 * D - 2 * Mp)
+    + 0.057066 * Math.sin(2 * D - M - Mp)
+    + 0.053322 * Math.sin(2 * D + Mp)
+    + 0.045758 * Math.sin(2 * D - M)
+    - 0.040923 * Math.sin(M - Mp)
+    - 0.034720 * Math.sin(D)
+    - 0.030383 * Math.sin(M + Mp)
+    + 0.015327 * Math.sin(2 * D - 2 * F)
+    - 0.012528 * Math.sin(2 * F + Mp)
+    + 0.010980 * Math.sin(2 * F - Mp)
+    + 0.010675 * Math.sin(4 * D - Mp)
+    + 0.010034 * Math.sin(3 * Mp)
+    + 0.008548 * Math.sin(4 * D - 2 * Mp);
+  return norm360(Lp + dL);
+}
+
+function meanNodeLongitude(T) {
+  return norm360(125.0445550 - 1934.1362608 * T + 0.0020762 * T * T);
+}
+
+// J2000 Keplerian elements + per-century rates: [a,e,I,L,peri,node]
+const ELEMENTS = {
+  Mercury: { a:[0.38709927,0.00000037], e:[0.20563593,0.00001906], I:[7.00497902,-0.00594749], L:[252.25032350,149472.67411175], w:[77.45779628,0.16047689], O:[48.33076593,-0.12534081] },
+  Venus:   { a:[0.72333566,0.00000390], e:[0.00677672,-0.00004107], I:[3.39467605,-0.00078890], L:[181.97909950,58517.81538729], w:[131.60246718,0.00268329], O:[76.67984255,-0.27769418] },
+  Earth:   { a:[1.00000261,0.00000562], e:[0.01671123,-0.00004392], I:[-0.00001531,-0.01294668], L:[100.46457166,35999.37244981], w:[102.93768193,0.32327364], O:[0,0] },
+  Mars:    { a:[1.52371034,0.00001847], e:[0.09339410,0.00007882], I:[1.84969142,-0.00813131], L:[-4.55343205,19140.30268499], w:[-23.94362959,0.44441088], O:[49.55953891,-0.29257343] },
+  Jupiter: { a:[5.20288700,-0.00011607], e:[0.04838624,-0.00013253], I:[1.30439695,-0.00183714], L:[34.39644051,3034.74612775], w:[14.72847983,0.21252668], O:[100.47390909,0.20469106] },
+  Saturn:  { a:[9.53667594,-0.00125060], e:[0.05386179,-0.00050991], I:[2.48599187,0.00193609], L:[49.95424423,1222.49362201], w:[92.59887831,-0.41897216], O:[113.66242448,-0.28867794] }
+};
+
+function heliocentricEcliptic(name, T) {
+  const el = ELEMENTS[name];
+  const a = el.a[0] + el.a[1] * T;
+  const e = el.e[0] + el.e[1] * T;
+  const I = rad(el.I[0] + el.I[1] * T);
+  const L = norm360(el.L[0] + el.L[1] * T);
+  const w = el.w[0] + el.w[1] * T;
+  const O = el.O[0] + el.O[1] * T;
+  let M = rad(norm360(L - w));
+  if (M > Math.PI) M -= 2 * Math.PI;
+  let E = M;
+  for (let i = 0; i < 8; i++) E = E - (E - e * Math.sin(E) - M) / (1 - e * Math.cos(E));
+  const xp = a * (Math.cos(E) - e);
+  const yp = a * Math.sqrt(1 - e * e) * Math.sin(E);
+  const wRad = rad(w - O), ORad = rad(O);
+  const cw = Math.cos(wRad), sw = Math.sin(wRad), cO = Math.cos(ORad), sO = Math.sin(ORad), cI = Math.cos(I);
+  const x = (cw * cO - sw * sO * cI) * xp + (-sw * cO - cw * sO * cI) * yp;
+  const y = (cw * sO + sw * cO * cI) * xp + (-sw * sO + cw * cO * cI) * yp;
+  return { x, y };
+}
+
+function planetGeocentricLongitude(name, T) {
+  const p = heliocentricEcliptic(name, T);
+  const earth = heliocentricEcliptic("Earth", T);
+  const xg = p.x - earth.x, yg = p.y - earth.y;
+  return norm360(deg(Math.atan2(yg, xg)));
+}
+
+function ascendantLongitude(T, latitude, longitude, jd) {
+  const gmst = norm360(280.46061837 + 360.98564736629 * (jd - 2451545.0) + 0.000387933 * T * T - (T * T * T) / 38710000);
+  const lst = norm360(gmst + longitude);
+  const eps = rad(23.4392911 - 0.0130042 * T);
+  const ramc = rad(lst);
+  const lat = rad(latitude);
+  const yA = -Math.cos(ramc);
+  const xA = Math.sin(ramc) * Math.cos(eps) + Math.tan(lat) * Math.sin(eps);
+  return norm360(deg(Math.atan2(yA, xA)));
+}
+
+function nakshatraOf(siderealLong) {
+  const span = 360 / 27;
+  const idx = Math.floor(siderealLong / span);
+  const within = siderealLong - idx * span;
+  const pada = Math.floor(within / (span / 4)) + 1;
+  return { name: NAKSHATRAS[idx][0], lord: NAKSHATRAS[idx][1], pada, index: idx };
+}
+function rashiOf(siderealLong) {
+  return Math.floor(norm360(siderealLong) / 30);
+}
+
+function computeChart({ y, m, d, hour, min, utcOffsetHours, lat, lon }) {
+  const localHours = hour + min / 60;
+  const hourUT = localHours - utcOffsetHours;
+  const jd = toJulianDay(y, m, d, hourUT);
+  const T = (jd - 2451545.0) / 36525;
+  const ayan = ayanamsaLahiri(T);
+
+  const tropical = {
+    Sun: sunLongitude(T),
+    Moon: moonLongitude(T),
+    Mercury: planetGeocentricLongitude("Mercury", T),
+    Venus: planetGeocentricLongitude("Venus", T),
+    Mars: planetGeocentricLongitude("Mars", T),
+    Jupiter: planetGeocentricLongitude("Jupiter", T),
+    Saturn: planetGeocentricLongitude("Saturn", T),
+  };
+  const rahu = meanNodeLongitude(T);
+  tropical.Rahu = rahu;
+  tropical.Ketu = norm360(rahu + 180);
+  tropical.Lagna = ascendantLongitude(T, lat, lon, jd);
+
+  const sidereal = {};
+  const result = {};
+  Object.keys(tropical).forEach((k) => {
+    sidereal[k] = norm360(tropical[k] - ayan);
+    const rIdx = rashiOf(sidereal[k]);
+    result[k] = { longitude: sidereal[k], rashiIndex: rIdx, rashi: RASHI[rIdx], rashiEn: RASHI_EN[rIdx] };
+  });
+  const moonNak = nakshatraOf(sidereal.Moon);
+  const lagnaRashiIndex = result.Lagna.rashiIndex;
+  Object.keys(result).forEach((k) => {
+    result[k].house = ((result[k].rashiIndex - lagnaRashiIndex + 12) % 12) + 1;
+  });
+  return { positions: result, moonNakshatra: moonNak, ayanamsa: ayan, jd };
+}
+
+const TZ_OPTIONS = [
+  -12,-11,-10,-9,-8,-7,-6,-5,-4,-3.5,-3,-2,-1,0,1,2,3,3.5,4,4.5,5,5.5,5.75,6,6.5,7,8,8.75,9,9.5,10,10.5,11,12,12.75,13,14
+];
+function fmtTz(o) {
+  const sign = o < 0 ? "-" : "+";
+  const abs = Math.abs(o);
+  const hh = Math.floor(abs);
+  const mm = Math.round((abs - hh) * 60);
+  return `UTC${sign}${String(hh).padStart(2,"0")}:${String(mm).padStart(2,"0")}`;
+}
+
+/* ---------- markdown-ish renderer ---------- */
+function renderReading(text) {
+  const lines = text.split("\n");
+  const html = []; let para = [];
+  const flush = () => { if (para.length) { html.push("<p>" + para.join(" ") + "</p>"); para = []; } };
+  lines.forEach((line) => {
+    const t = line.trim();
+    if (!t) { flush(); return; }
+    if (t.startsWith("## ")) { flush(); html.push("<h2>" + t.replace("## ","") + "</h2>"); }
+    else if (t.startsWith("# ")) { flush(); html.push("<h2>" + t.replace("# ","") + "</h2>"); }
+    else para.push(t);
+  });
+  flush();
+  return html.join("").replace(/\*\*(.+?)\*\*/g, "<strong>$1</strong>");
+}
+
+/* ---------- app ---------- */
+function App() {
+  const [form, setForm] = useState({ name:"", dob:"", tob:"", place:"", tz:"5.5", lat:"", lon:"" });
+  const [stage, setStage] = useState("form");
+  const [chart, setChart] = useState(null);
+  const [placeLabel, setPlaceLabel] = useState("");
+  const [reading, setReading] = useState("");
+  const [errMsg, setErrMsg] = useState("");
+
+  const update = (k) => (e) => setForm({ ...form, [k]: e.target.value });
+
+  const submit = async (e) => {
+    e.preventDefault();
+    const lat = parseFloat(form.lat), lon = parseFloat(form.lon);
+    if (!form.name.trim()) { setErrMsg("Please enter a name."); setStage("error"); return; }
+    if (!form.dob) { setErrMsg("Please enter a date of birth."); setStage("error"); return; }
+    if (!form.tob) { setErrMsg("Please enter a time of birth."); setStage("error"); return; }
+    if (!form.place.trim()) { setErrMsg("Please enter a place of birth."); setStage("error"); return; }
+    if (isNaN(lat) || isNaN(lon)) { setErrMsg("Please enter numeric latitude and longitude (e.g. 20.2961 and 85.8245)."); setStage("error"); return; }
+    setStage("loading"); setErrMsg("");
+    try {
+      setPlaceLabel(form.place);
+      const [y, m, d] = form.dob.split("-").map(Number);
+      const [hh, mm] = form.tob.split(":").map(Number);
+      // Chart math (ephemeris) runs entirely in the browser — no API call needed for this part.
+      const c = computeChart({ y, m, d, hour: hh, min: mm, utcOffsetHours: parseFloat(form.tz), lat, lon });
+      setChart(c);
+
+      const order = ["Lagna","Sun","Moon","Mars","Mercury","Jupiter","Venus","Saturn","Rahu","Ketu"];
+      const placementsText = order.map((k) => {
+        const p = c.positions[k];
+        return `${k}: ${p.rashi} (${p.rashiEn}), House ${p.house}, sidereal longitude ${p.longitude.toFixed(2)}°`;
+      }).join("\n");
+      const nk = c.moonNakshatra;
+
+      // Ask OUR backend for the AI reading. The backend holds the Anthropic
+      // API key and talks to Claude on our behalf — the browser never sees
+      // the key. The backend streams the reply back as plain text.
+      const controller = new AbortController();
+      const timeoutId = setTimeout(() => controller.abort(), 45000);
+      const response = await fetch("/api/reading", {
+        method: "POST",
+        headers: { "Content-Type": "application/json" },
+        body: JSON.stringify({
+          name: form.name,
+          dob: form.dob,
+          tob: form.tob,
+          tz: form.tz,
+          place: form.place,
+          placementsText,
+          nakshatraName: nk.name,
+          nakshatraPada: nk.pada,
+          nakshatraLord: nk.lord,
+        }),
+        signal: controller.signal,
+      });
+      clearTimeout(timeoutId);
+      if (!response.ok || !response.body) throw new Error("api status " + response.status);
+
+      // Move to the result view immediately and fill the reading in as it streams.
+      setReading("");
+      setStage("result");
+
+      const reader = response.body.getReader();
+      const decoder = new TextDecoder();
+      let acc = "";
+      while (true) {
+        const { done, value } = await reader.read();
+        if (done) break;
+        acc += decoder.decode(value, { stream: true });
+        setReading(acc);
+      }
+      if (!acc.trim()) throw new Error("empty response from server");
+    } catch (err) {
+      console.error("Chart cast failed:", err);
+      setErrMsg("Something went wrong casting the chart (" + (err && err.message ? err.message : "unknown error") + "). Please check your details and try again.");
+      setStage("error");
+    }
+  };
+
+  const reset = () => { setStage("form"); setChart(null); setReading(""); };
+
+  const renderChartGrid = () => {
+    if (!chart) return null;
+    const cells = [];
+    for (let r = 0; r < 4; r++) {
+      for (let c = 0; c < 4; c++) {
+        const key = `${r},${c}`;
+        if (!(key in GRID_RASHI)) { cells.push(<div key={key} className="chart-cell center" />); continue; }
+        const rashiIdx = GRID_RASHI[key];
+        const isLagna = chart.positions.Lagna.rashiIndex === rashiIdx;
+        const bodies = Object.keys(chart.positions).filter((k) => k !== "Lagna" && chart.positions[k].rashiIndex === rashiIdx);
+        cells.push(
+          <div key={key} className={"chart-cell" + (isLagna ? " lagna" : "")}>
+            {isLagna && <span className="lagna-tag">ASC</span>}
+            <span className="sign">{RASHI_EN[rashiIdx]}</span>
+            <span className="bodies">{bodies.map((b) => PLANET_GLYPH[b]).join(" ")}</span>
+          </div>
+        );
+      }
+    }
+    return <div className="chart-grid">{cells}</div>;
+  };
+
+  return (
+    <div className="wrap">
+      <div className="eyebrow">Nakshatra · Vedic Jyotish</div>
+      <h1>Your Sky, <em>Decoded</em></h1>
+      <p className="sub">A real sidereal birth chart — Lahiri ayanamsa, Moon nakshatra & pada, planetary signs and whole-sign houses — read into a personal Jyotish narrative.</p>
+
+      {(stage === "form" || stage === "error") && (
+        <form onSubmit={submit}>
+          <div className="field">
+            <label>Full Name</label>
+            <input type="text" placeholder="e.g. Ananya Sharma" value={form.name} onChange={update("name")} />
+          </div>
+          <div className="row2">
+            <div className="field">
+              <label>Date of Birth</label>
+              <input type="date" value={form.dob} onChange={update("dob")} />
+            </div>
+            <div className="field">
+              <label>Time of Birth</label>
+              <input type="time" value={form.tob} onChange={update("tob")} />
+            </div>
+          </div>
+          <div className="row3">
+            <div className="field" style={{gridColumn:"1 / -1"}}>
+              <label>Place of Birth</label>
+              <input type="text" placeholder="e.g. Bhubaneswar, Odisha, India" value={form.place} onChange={update("place")} />
+            </div>
+          </div>
+          <div className="field">
+            <label>Timezone at Birth</label>
+            <select value={form.tz} onChange={update("tz")}>
+              {TZ_OPTIONS.map((o) => <option key={o} value={o}>{fmtTz(o)}</option>)}
+            </select>
+          </div>
+
+          <div className="row2">
+            <div className="field">
+              <label>Latitude</label>
+              <input type="text" placeholder="e.g. 20.2961" value={form.lat} onChange={update("lat")} />
+            </div>
+            <div className="field">
+              <label>Longitude</label>
+              <input type="text" placeholder="e.g. 85.8245" value={form.lon} onChange={update("lon")} />
+            </div>
+          </div>
+          <div className="hint">Search "[your city] latitude longitude" if you don't have these handy — they pin down your exact birth coordinates for the Ascendant calculation.</div>
+
+          <button className="primary" type="submit">Cast My Chart</button>
+          {stage === "error" && <div className="error">{errMsg}</div>}
+        </form>
+      )}
+
+      {stage === "loading" && (
+        <div className="loading">
+          <span className="glyph">✦</span>
+          Casting the chart for {form.name || "you"}…
+        </div>
+      )}
+
+      {stage === "result" && chart && (
+        <div>
+          <div className="panel">
+            <h3>Moon Nakshatra</h3>
+            <div className="nak-head">
+              <div>
+                <div className="nak-name">{chart.moonNakshatra.name}</div>
+                <div className="nak-sub">Pada {chart.moonNakshatra.pada} · Ruling planet {chart.moonNakshatra.lord}</div>
+              </div>
+            </div>
+          </div>
+
+          <div className="panel">
+            <h3>Chart — South Indian Style</h3>
+            {renderChartGrid()}
+          </div>
+
+          <div className="panel">
+            <h3>Placements</h3>
+            <table className="placements">
+              <thead><tr><th>Body</th><th>Sign</th><th>House</th></tr></thead>
+              <tbody>
+                {["Lagna","Sun","Moon","Mars","Mercury","Jupiter","Venus","Saturn","Rahu","Ketu"].map((k) => (
+                  <tr key={k}>
+                    <td><span className="planet-glyph">{PLANET_GLYPH[k]}</span>{k}</td>
+                    <td>{chart.positions[k].rashi} ({chart.positions[k].rashiEn})</td>
+                    <td>{chart.positions[k].house}</td>
+                  </tr>
+                ))}
+              </tbody>
+            </table>
+          </div>
+
+          <div className="divider" />
+          <div className="reading" dangerouslySetInnerHTML={{ __html: renderReading(reading) }} />
+          {reading && <button className="again" onClick={reset}>Cast Another Chart</button>}
+        </div>
+      )}
+
+      <div className="note">
+        Positions are computed from real orbital mechanics (sidereal, Lahiri ayanamsa) using simplified mean orbital elements — accurate enough for nakshatra, sign and whole-sign house placement, though not eclipse-grade precision.
+      </div>
+    </div>
+  );
+}
+
+ReactDOM.createRoot(document.getElementById("astro-root")).render(<App />);
+</script>
+</body>
+</html>
